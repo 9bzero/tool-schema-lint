@@ -1,0 +1,27 @@
+[
+  {
+    "description": "ابحث عن حالة طلب واحد برقمه وأعد حالة الشحن وموعد التسليم المتوقع، واستخدمه عندما يسأل العميل عن طلب محدد برقم ⁦order_id⁩ المعروف لديه.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "include_history": {
+          "default": false,
+          "description": "هل تُضمَّن سجلات تغيّر الحالة السابقة في النتيجة أم الحالة الحالية فقط؟",
+          "type": "boolean"
+        },
+        "order_id": {
+          "description": "رقم الطلب بصيغة ثابتة تبدأ بحروف لاتينية ثم ستة أرقام.",
+          "maxLength": 16,
+          "pattern": "^ORD-[0-9]{6}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id",
+        "include_history"
+      ],
+      "type": "object"
+    },
+    "name": "lookup_order_status"
+  }
+]

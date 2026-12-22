@@ -1,0 +1,86 @@
+{
+  "tools": [
+    {
+      "function": {
+        "description": "Search customer orders by status and date range. Use when the user asks about past orders; returns order ids, totals, and fulfilment status.",
+        "name": "search_orders",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 20,
+              "description": "Maximum number of orders to return, between 1 and 100.",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "note": {
+              "description": "Optional free-text filter matched against order notes, or null for no filter.",
+              "maxLength": 200,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "description": "Order status to filter by.",
+              "enum": [
+                "pending",
+                "paid",
+                "shipped",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "limit",
+            "note"
+          ],
+          "type": "object"
+        },
+        "strict": true
+      },
+      "type": "function"
+    },
+    {
+      "description": "Get the daily weather forecast for a city for the next few days. Use for planning questions; returns temperature range and conditions per day.",
+      "name": "get_weather_forecast",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "description": "City name in English, for example Riyadh or Taif.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "days": {
+            "description": "Number of forecast days to return, between 1 and 14.",
+            "maximum": 14,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "units": {
+            "default": "celsius",
+            "description": "Temperature unit for the returned forecast values.",
+            "enum": [
+              "celsius",
+              "fahrenheit"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "days",
+          "units"
+        ],
+        "type": "object"
+      },
+      "strict": true,
+      "type": "function"
+    }
+  ]
+}

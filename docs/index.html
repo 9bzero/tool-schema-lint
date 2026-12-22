@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tool-schema-lint playground</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:880px;margin:40px auto;padding:0 20px;line-height:1.55;color:#17202a}
+  textarea{width:100%;min-height:260px;padding:14px;border:1px solid #bbb;border-radius:12px;font:13px/1.5 ui-monospace,monospace;box-sizing:border-box}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0;align-items:end}
+  label{display:flex;flex-direction:column;font-size:.85em;color:#444;gap:4px}
+  label.check{flex-direction:row;align-items:center;gap:6px}
+  select,input[type=number]{padding:8px;border:1px solid #bbb;border-radius:8px;font:inherit}
+  button{padding:10px 18px;border:0;border-radius:999px;background:#146c43;color:#fff;font:inherit;cursor:pointer}
+  .issue{background:#f4f6f8;border-radius:12px;padding:12px 16px;margin:10px 0}
+  .issue.error{border-inline-start:4px solid #b3261e}
+  .issue.warning{border-inline-start:4px solid #b26a00}
+  .issue.info{border-inline-start:4px solid #0b57d0}
+  .meta{font-size:.82em;color:#555}
+  .hint{font-size:.9em;color:#444}
+  code{font-family:ui-monospace,monospace}
+  a{color:#0b57d0}
+</style>
+</head>
+<body>
+<h1>tool-schema-lint</h1>
+<p>Lint LLM agent tool / function definitions (OpenAI + Anthropic) locally in
+your browser: strict-mode schema issues, missing descriptions, ambiguous or
+duplicate names, unbounded strings/arrays, enum/default mismatches, Arabic
+BiDi description problems, and a token-size estimate. Nothing is uploaded.</p>
+
+<textarea id="input" dir="ltr" spellcheck="false">{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_data",
+        "description": "Gets data etc.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "data": { "type": "string" },
+            "mode": {
+              "type": "string",
+              "enum": ["fast", "slow"],
+              "default": "medium",
+              "description": "Processing mode for the request payload."
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "lookup_order_status",
+      "description": "ابحث عن حالة طلب واحد برقمه باستخدام order_id وأعد حالة الشحن وموعد التسليم المتوقع",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order_id"],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^ORD-[0-9]{6}$",
+            "maxLength": 16,
+            "description": "Order identifier, for example ORD-123456."
+          }
+        }
+      }
+    }
+  ]
+}</textarea>
+
+<div class="controls">
+  <label>profile
+    <select id="profile">
+      <option value="auto" selected>auto</option>
+      <option value="openai">openai</option>
+      <option value="anthropic">anthropic</option>
+      <option value="both">both</option>
+    </select>
+  </label>
+  <label class="check"><input id="strict" type="checkbox"> strict mode</label>
+  <label>max tool tokens <input id="maxToolTokens" type="number" value="1500" min="0"></label>
+  <button id="run">Lint</button>
+</div>
+
+<p id="summary">Loading…</p>
+<div id="out"></div>
+<p><a href="https://github.com/9bzero/tool-schema-lint">Source, CLI, examples, and documentation</a></p>
+
+<script>
+setTimeout(() => {
+  const s = document.querySelector('#summary');
+  if (s && s.textContent === 'Loading…') {
+    s.textContent = 'Could not load the library. Check your connection and reload, or run it locally from the repository (node examples/basic.mjs).';
+  }
+}, 8000);
+</script>
+<script type="module">
+// Prefer the copy next to this page (local repo serving); fall back to the
+// published source on the CDN (GitHub Pages serves only docs/).
+let lib;
+try {
+  lib = await import('../src/index.js');
+} catch {
+  lib = await import('https://cdn.jsdelivr.net/gh/9bzero/tool-schema-lint@main/src/index.js');
+}
+const { lintTools } = lib;
+
+const $ = (id) => document.querySelector(id);
+
+function run() {
+  const out = $('#out');
+  out.replaceChildren();
+  let parsed;
+  try {
+    parsed = JSON.parse($('#input').value);
+  } catch (err) {
+    $('#summary').textContent = `Not valid JSON: ${err.message}`;
+    return;
+  }
+  let result;
+  try {
+    result = lintTools(parsed, {
+      profile: $('#profile').value,
+      strictMode: $('#strict').checked,
+      maxToolTokens: Number($('#maxToolTokens').value) || 0,
+    });
+  } catch (err) {
+    $('#summary').textContent = err.message;
+    return;
+  }
+  const s = result.summary;
+  const perTool = s.perTool
+    .map((t) => `${t.name ?? `#${t.index}`} (${t.format}) ~${t.tokenEstimate} tok`)
+    .join(' · ');
+  $('#summary').textContent =
+    `${s.toolCount} tool(s) · ${s.errorCount} error(s), ${s.warningCount} warning(s), ` +
+    `${s.infoCount} info · ~${s.tokenEstimate} tokens total` +
+    (perTool ? ` — ${perTool}` : '');
+  if (result.issues.length === 0) {
+    const ok = document.createElement('p');
+    ok.textContent = '✓ No issues.';
+    out.append(ok);
+    return;
+  }
+  for (const issue of result.issues) {
+    const card = document.createElement('div');
+    card.className = `issue ${issue.severity}`;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent =
+      `${issue.severity} · ${issue.ruleId} · ` +
+      `${issue.toolName ? `${issue.toolName} · ` : ''}${issue.path}`;
+    const message = document.createElement('div');
+    message.dir = 'auto';
+    message.textContent = issue.message; // textContent only: input is data, never markup
+    card.append(meta, message);
+    if (issue.hint) {
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.dir = 'auto';
+      hint.textContent = `hint: ${issue.hint}`;
+      card.append(hint);
+    }
+    out.append(card);
+  }
+}
+
+$('#run').addEventListener('click', run);
+for (const id of ['#input', '#profile', '#strict', '#maxToolTokens']) {
+  $(id).addEventListener('input', run);
+  $(id).addEventListener('change', run);
+}
+run();
+</script>
+</body>
+</html>

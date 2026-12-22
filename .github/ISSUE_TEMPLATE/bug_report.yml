@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem in tool-schema-lint
+labels: [bug]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal reproduction
+      description: Smallest tool definition JSON plus options or CLI flags that reproduce the problem. Remove secrets and personal data.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Which issues (rule ids) you expected, or expected not to see.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and Node.js version
+      placeholder: "tool-schema-lint x.y.z, Node 22"

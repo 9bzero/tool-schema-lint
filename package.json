@@ -1,0 +1,64 @@
+{
+  "author": "s (https://github.com/9bzero)",
+  "bin": {
+    "tool-schema-lint": "./src/cli.js"
+  },
+  "bugs": {
+    "url": "https://github.com/9bzero/tool-schema-lint/issues"
+  },
+  "description": "Zero-dependency, local-first linter for LLM agent tool/function definitions (OpenAI + Anthropic): strict-mode JSON Schema issues, missing descriptions, ambiguous/duplicate names, unbounded strings/arrays, additionalProperties, enum/default mismatches, Arabic BiDi description problems, and token-size estimates. No network, no API key.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "default": "./src/index.js",
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "examples"
+  ],
+  "homepage": "https://github.com/9bzero/tool-schema-lint#readme",
+  "keywords": [
+    "llm",
+    "agents",
+    "function-calling",
+    "tool-use",
+    "openai",
+    "anthropic",
+    "json-schema",
+    "linter",
+    "strict-mode",
+    "arabic",
+    "bidi",
+    "cli",
+    "local-first",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "tool-schema-lint",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9bzero/tool-schema-lint.git"
+  },
+  "scripts": {
+    "example": "node examples/basic.mjs",
+    "lint:examples": "node src/cli.js --strict examples/openai-good.json && node src/cli.js examples/anthropic-good.json",
+    "test": "node --test"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "types": "./src/index.d.ts",
+  "version": "0.1.0"
+}

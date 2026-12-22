@@ -1,0 +1,60 @@
+{
+  "tools": [
+    {
+      "function": {
+        "description": "Gets data etc.",
+        "name": "get_data",
+        "parameters": {
+          "additionalProperties": true,
+          "properties": {
+            "data": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array"
+            },
+            "mode": {
+              "default": "medium",
+              "description": "Processing mode for the request payload.",
+              "enum": [
+                "fast",
+                "slow",
+                42,
+                "fast"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "missing_field"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "description": "ابحث عن الطلبات باستخدام order_id ثم أعد النتائج مرتبة من الأحدث إلى الأقدم دائماً",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "description": "نص البحث الحر الذي يكتبه المستخدم بنفسه",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get-data"
+    },
+    {
+      "description": "Duplicate name on purpose: providers reject or shadow one of these.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_data"
+    }
+  ]
+}

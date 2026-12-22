@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new rule, provider shape, or option
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What tool-definition mistake currently slips through, or what workflow is awkward?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A tool definition that should trigger (or stop triggering) a rule, and the rule id/severity you would expect.
+      render: json
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing rules, disabledRules/severityOverrides, or other tools you tried.
