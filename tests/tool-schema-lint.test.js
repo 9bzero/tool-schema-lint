@@ -493,7 +493,7 @@ test('disabled rules and severity overrides', () => {
 
   assert.throws(() => lintTool(tool, { disabledRules: ['nope'] }), TypeError);
   assert.throws(() => lintTool(tool, { severityOverrides: { 'ambiguous-name': 'fatal' } }), TypeError);
-  assert.throws(() => lintTool(tool, { profile: 'gemini' }), TypeError);
+  assert.throws(() => lintTool(tool, { profile: 'bogus' }), TypeError);
   assert.throws(() => lintTool(tool, { maxToolTokens: -1 }), TypeError);
 });
 

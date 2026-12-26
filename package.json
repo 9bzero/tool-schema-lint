@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/9bzero/tool-schema-lint/issues"
   },
-  "description": "Zero-dependency, local-first linter for LLM agent tool/function definitions (OpenAI + Anthropic): strict-mode JSON Schema issues, missing descriptions, ambiguous/duplicate names, unbounded strings/arrays, additionalProperties, enum/default mismatches, Arabic BiDi description problems, and token-size estimates. No network, no API key.",
+  "description": "Will the model call your tool correctly? Lint LLM tool/function definitions (OpenAI, Anthropic, Gemini, MCP) locally: strict-mode schema issues, ambiguous names, unbounded parameters, Arabic BiDi descriptions, token budgets, and argument validation. Zero dependencies, no network.",
   "engines": {
     "node": ">=18"
   },
@@ -19,28 +19,37 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "src",
-    "README.md",
-    "LICENSE",
+    ".pre-commit-hooks.yaml",
     "CHANGELOG.md",
-    "examples"
+    "Dockerfile",
+    "LICENSE",
+    "README.md",
+    "action.yml",
+    "benchmark",
+    "docs",
+    "examples",
+    "src"
   ],
-  "homepage": "https://github.com/9bzero/tool-schema-lint#readme",
+  "homepage": "https://9bzero.github.io/tool-schema-lint/",
   "keywords": [
-    "llm",
     "agents",
-    "function-calling",
-    "tool-use",
-    "openai",
     "anthropic",
-    "json-schema",
-    "linter",
-    "strict-mode",
     "arabic",
     "bidi",
     "cli",
+    "developer-tools",
+    "function-calling",
+    "gemini",
+    "json-schema",
+    "linter",
+    "llm",
     "local-first",
-    "developer-tools"
+    "mcp",
+    "openai",
+    "sarif",
+    "strict-mode",
+    "tool-calling",
+    "tool-use"
   ],
   "license": "MIT",
   "main": "./src/index.js",
@@ -54,11 +63,13 @@
   },
   "scripts": {
     "example": "node examples/basic.mjs",
-    "lint:examples": "node src/cli.js --strict examples/openai-good.json && node src/cli.js examples/anthropic-good.json",
-    "test": "node --test"
+    "lint:examples": "node src/cli.js --strict examples/openai-good.json && node src/cli.js examples/anthropic-good.json && node src/cli.js --profile mcp examples/mcp-good.json && node src/cli.js --profile gemini examples/gemini-good.json",
+    "test": "node --test",
+    "benchmark": "node benchmark/run.mjs",
+    "sync:playground": "cp src/index.js docs/tool-schema-lint.js"
   },
   "sideEffects": false,
   "type": "module",
   "types": "./src/index.d.ts",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

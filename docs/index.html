@@ -24,7 +24,7 @@
 </head>
 <body>
 <h1>tool-schema-lint</h1>
-<p>Lint LLM agent tool / function definitions (OpenAI + Anthropic) locally in
+<p>Lint LLM agent tool / function definitions (OpenAI, Anthropic, Gemini, MCP) locally in
 your browser: strict-mode schema issues, missing descriptions, ambiguous or
 duplicate names, unbounded strings/arrays, enum/default mismatches, Arabic
 BiDi description problems, and a token-size estimate. Nothing is uploaded.</p>
@@ -76,6 +76,8 @@ BiDi description problems, and a token-size estimate. Nothing is uploaded.</p>
       <option value="auto" selected>auto</option>
       <option value="openai">openai</option>
       <option value="anthropic">anthropic</option>
+      <option value="gemini">gemini</option>
+      <option value="mcp">mcp</option>
       <option value="both">both</option>
     </select>
   </label>
@@ -99,13 +101,8 @@ setTimeout(() => {
 <script type="module">
 // Prefer the copy next to this page (local repo serving); fall back to the
 // published source on the CDN (GitHub Pages serves only docs/).
-let lib;
-try {
-  lib = await import('../src/index.js');
-} catch {
-  lib = await import('https://cdn.jsdelivr.net/gh/9bzero/tool-schema-lint@main/src/index.js');
-}
-const { lintTools } = lib;
+// Synced copy of src/index.js (npm run sync:playground); CI fails if it drifts.
+import { lintTools } from './tool-schema-lint.js';
 
 const $ = (id) => document.querySelector(id);
 

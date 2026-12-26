@@ -1,10 +1,12 @@
 export type Severity = 'error' | 'warning' | 'info';
-export type Profile = 'auto' | 'openai' | 'anthropic' | 'both';
+export type Profile = 'auto' | 'openai' | 'anthropic' | 'gemini' | 'mcp' | 'both';
 export type ToolFormat =
   | 'openai-chat'
   | 'openai-responses'
   | 'openai-legacy'
   | 'anthropic'
+  | 'gemini'
+  | 'mcp'
   | 'unknown'
   | 'invalid';
 
@@ -91,4 +93,10 @@ export function lintTools(
   options?: LintOptions,
 ): LintResult;
 export function lintTool(tool: object, options?: LintOptions): LintResult;
+export interface ArgumentIssue { path: string; code: string; message: string; }
+/** Validate model-produced arguments against a tool definition or bare schema. No coercion. */
+export function validateArguments(
+  toolOrSchema: object,
+  args: unknown,
+): { ok: boolean; issues: ArgumentIssue[] };
 export function formatReport(result: LintResult, options?: { source?: string }): string;

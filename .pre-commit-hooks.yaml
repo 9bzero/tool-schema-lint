@@ -1,0 +1,5 @@
+- id: tool-schema-lint
+  name: tool-schema-lint
+  entry: node src/cli.js
+  language: system
+  files: '\.json$'

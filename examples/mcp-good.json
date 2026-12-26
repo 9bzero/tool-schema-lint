@@ -1,0 +1,25 @@
+{
+  "tools": [
+    {
+      "name": "search_orders",
+      "description": "Search customer orders by status and return matching order summaries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Order status filter value.",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

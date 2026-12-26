@@ -2,8 +2,11 @@
 //
 // Accepts OpenAI Chat Completions tools ({ type: "function", function: {...} }),
 // OpenAI Responses tools ({ type: "function", name, parameters, strict }),
-// legacy OpenAI functions ({ name, description, parameters }), and Anthropic
-// tools ({ name, description, input_schema }). No network, no dependencies:
+// legacy OpenAI functions ({ name, description, parameters }), Anthropic
+// tools ({ name, description, input_schema }), MCP tools
+// ({ name, description, inputSchema }), and Gemini function declarations
+// ({ name, description, parameters } with OBJECT-style types, or
+// parametersJsonSchema), including { functionDeclarations: [...] }. No network, no dependencies:
 // the definitions you are about to send to a model are checked on your machine,
 // before they cost tokens or get rejected by a provider's strict mode.
 //
@@ -141,7 +144,7 @@ export const RULES = Object.freeze({
 });
 
 export const DEFAULT_OPTIONS = Object.freeze({
-  profile: 'auto', // 'auto' | 'openai' | 'anthropic' | 'both'
+  profile: 'auto', // 'auto' | 'openai' | 'anthropic' | 'gemini' | 'mcp' | 'both'
   strictMode: false, // require + enforce strict-mode rules for every tool
   minDescriptionLength: 20,
   maxDescriptionLength: 1024,
@@ -157,7 +160,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
 });
 
 const SEVERITIES = new Set(['error', 'warning', 'info']);
-const PROFILES = new Set(['auto', 'openai', 'anthropic', 'both']);
+const PROFILES = new Set(['auto', 'openai', 'anthropic', 'gemini', 'mcp', 'both']);
 
 function isPlainObject(v) {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -262,11 +265,30 @@ export function normalizeTool(tool, index = 0) {
       strict: fn.strict ?? null, raw: tool,
     };
   }
-  if (isPlainObject(tool.input_schema) || 'input_schema' in tool || 'inputSchema' in tool) {
+  if ('inputSchema' in tool) {
+    return {
+      index, format: 'mcp', name: tool.name ?? null,
+      description: tool.description ?? null,
+      parameters: tool.inputSchema ?? null,
+      strict: null, raw: tool,
+    };
+  }
+  if (isPlainObject(tool.input_schema) || 'input_schema' in tool) {
     return {
       index, format: 'anthropic', name: tool.name ?? null,
       description: tool.description ?? null,
-      parameters: tool.input_schema ?? tool.inputSchema ?? null,
+      parameters: tool.input_schema ?? null,
+      strict: null, raw: tool,
+    };
+  }
+  if ('parametersJsonSchema' in tool ||
+      (isPlainObject(tool.parameters) && typeof tool.parameters.type === 'string' &&
+       tool.parameters.type === tool.parameters.type.toUpperCase() &&
+       VALID_TYPES.has(tool.parameters.type.toLowerCase()))) {
+    return {
+      index, format: 'gemini', name: tool.name ?? null,
+      description: tool.description ?? null,
+      parameters: tool.parametersJsonSchema ?? tool.parameters ?? null,
       strict: null, raw: tool,
     };
   }
@@ -296,8 +318,19 @@ function extractTools(input) {
       throw new TypeError('lintTools: string input must be valid JSON');
     }
   }
-  if (Array.isArray(value)) return value;
-  if (isPlainObject(value) && Array.isArray(value.tools)) return value.tools;
+  if (Array.isArray(value)) {
+    // Gemini wraps declarations: [{ functionDeclarations: [...] }]
+    if (value.length && value.every((v) => isPlainObject(v) && Array.isArray(v.functionDeclarations)))
+      return value.flatMap((v) => v.functionDeclarations);
+    return value;
+  }
+  if (isPlainObject(value) && Array.isArray(value.functionDeclarations))
+    return value.functionDeclarations;
+  if (isPlainObject(value) && Array.isArray(value.tools)) {
+    if (value.tools.length && value.tools.every((v) => isPlainObject(v) && Array.isArray(v.functionDeclarations)))
+      return value.tools.flatMap((v) => v.functionDeclarations);
+    return value.tools;
+  }
   if (isPlainObject(value)) return [value];
   throw new TypeError(
     `lintTools: expected a tool object, an array of tools, { tools: [...] }, or a JSON string; got ${typeName(value)}`,
@@ -382,8 +415,11 @@ function valueMatchesType(value, type) {
 }
 
 function declaredTypes(schema) {
-  if (typeof schema.type === 'string') return [schema.type];
-  if (Array.isArray(schema.type)) return schema.type.filter((t) => typeof t === 'string');
+  // Gemini's Schema dialect spells types in upper case (OBJECT, STRING, …);
+  // normalise so every downstream check sees JSON Schema spellings.
+  const norm = (t) => (VALID_TYPES.has(t.toLowerCase()) ? t.toLowerCase() : t);
+  if (typeof schema.type === 'string') return [norm(schema.type)];
+  if (Array.isArray(schema.type)) return schema.type.filter((t) => typeof t === 'string').map(norm);
   return [];
 }
 
@@ -493,7 +529,7 @@ function walkSchema(schema, path, ctx, depth, ancestors) {
       const raw = Array.isArray(schema.type) ? schema.type : [schema.type];
       const seen = new Set();
       for (const t of raw) {
-        if (typeof t !== 'string' || !VALID_TYPES.has(t)) {
+        if (typeof t !== 'string' || !VALID_TYPES.has(t.toLowerCase())) {
           report('invalid-type', tool, `${path}.type`,
             `type ${JSON.stringify(t)} is not a valid JSON Schema type.`);
         } else if (seen.has(t)) {
@@ -819,6 +855,14 @@ function lintOneTool(tool, opts, report) {
     report('format-mismatch', tool, base,
       `Tool uses OpenAI shape (${tool.format}) but profile is "anthropic".`);
   }
+  if (['openai', 'anthropic', 'gemini', 'mcp'].includes(opts.profile) &&
+      !['unknown', 'invalid'].includes(tool.format) &&
+      !(opts.profile === 'openai' && isOpenAi) && tool.format !== opts.profile &&
+      !(opts.profile === 'openai' && tool.format === 'anthropic') &&
+      !(opts.profile === 'anthropic' && isOpenAi)) {
+    report('format-mismatch', tool, base,
+      `Tool uses ${tool.format} shape but profile is "${opts.profile}".`);
+  }
 
   // --- name -----------------------------------------------------------------
   if (typeof tool.name !== 'string' || tool.name.trim() === '') {
@@ -871,13 +915,16 @@ function lintOneTool(tool, opts, report) {
     report('missing-parameters', tool, base,
       tool.format === 'anthropic'
         ? 'Tool has no input_schema.'
-        : 'Tool has no parameters schema.',
+        : tool.format === 'mcp'
+          ? 'Tool has no inputSchema.'
+          : 'Tool has no parameters schema.',
       'Declare an object schema, even if empty: { type: "object", properties: {}, additionalProperties: false }.');
   } else if (!isPlainObject(tool.parameters)) {
     report('parameters-not-object', tool, `${base}.parameters`,
       `Parameter schema must be an object schema, got ${typeName(tool.parameters)}.`);
   } else {
-    const paramPath = tool.format === 'anthropic' ? `${base}.input_schema` : `${base}.parameters`;
+    const paramPath = tool.format === 'anthropic' ? `${base}.input_schema`
+      : tool.format === 'mcp' ? `${base}.inputSchema` : `${base}.parameters`;
     const types = declaredTypes(tool.parameters);
     if (types.length && !types.includes('object')) {
       report('parameters-not-object', tool, paramPath,
@@ -896,7 +943,7 @@ function lintOneTool(tool, opts, report) {
  *   `{ tools: [...] }`, or a JSON string of any of those. OpenAI Chat,
  *   OpenAI Responses, legacy OpenAI, and Anthropic shapes may be mixed.
  * @param {object} [options]  See DEFAULT_OPTIONS. Notable: `profile`
- *   ('auto'|'openai'|'anthropic'|'both'), `strictMode` (require + enforce
+ *   ('auto'|'openai'|'anthropic'|'gemini'|'mcp'|'both'), `strictMode` (require + enforce
  *   strict-mode rules), `maxToolTokens`, `maxTotalTokens`,
  *   `disabledRules`, `severityOverrides`.
  * @returns {{ ok: boolean, issues: object[], tools: object[], summary: object }}
@@ -1039,4 +1086,104 @@ export function formatReport(result, { source } = {}) {
     `~${summary.tokenEstimate} tokens of tool definitions`,
   );
   return lines.join('\n');
+}
+
+/**
+ * Validate the arguments a model actually produced for one tool, before your
+ * code runs them. Accepts a tool definition in any supported shape, or a bare
+ * parameter schema. Returns { ok, issues: [{ path, code, message }] } with
+ * paths like `arguments.items[2].id` — specific enough to send back to the
+ * model for a corrected retry. Checks type (incl. nullable unions and Gemini
+ * upper-case types), required, additionalProperties, enum/const, string and
+ * numeric bounds, pattern, array bounds, nested objects/arrays, anyOf/oneOf,
+ * and local $ref. It does not coerce: "42" for an integer is an error, because
+ * silently fixing model output hides prompt/schema bugs.
+ */
+export function validateArguments(toolOrSchema, args) {
+  const schema = isPlainObject(toolOrSchema) &&
+    ('parameters' in toolOrSchema || 'input_schema' in toolOrSchema ||
+     'inputSchema' in toolOrSchema || 'parametersJsonSchema' in toolOrSchema ||
+     'function' in toolOrSchema)
+    ? normalizeTool(toolOrSchema).parameters
+    : toolOrSchema;
+  const issues = [];
+  if (!isPlainObject(schema)) {
+    return { ok: false, issues: [{ path: 'arguments', code: 'invalid-schema', message: 'No parameter schema found on the tool definition.' }] };
+  }
+  checkValue(args, schema, 'arguments', schema, issues, 0);
+  return { ok: issues.length === 0, issues };
+}
+
+function checkValue(value, schema, path, root, issues, depth) {
+  const add = (code, message) => issues.push({ path, code, message });
+  if (depth > 32) { add('too-deep', `${path} is nested too deeply to validate.`); return; }
+  if (schema === true || schema == null) return;
+  if (schema === false) { add('not-allowed', `${path} is not allowed here.`); return; }
+  if (!isPlainObject(schema)) return;
+  if (typeof schema.$ref === 'string') {
+    const target = schema.$ref.startsWith('#') ? resolveLocalRef(schema.$ref, root) : undefined;
+    if (target === undefined) add('unresolved-ref', `${path} schema $ref "${schema.$ref}" does not resolve locally.`);
+    else checkValue(value, target, path, root, issues, depth + 1);
+    return;
+  }
+  if (Array.isArray(schema.anyOf) || Array.isArray(schema.oneOf)) {
+    const branches = schema.anyOf ?? schema.oneOf;
+    const matches = branches.filter((b) => {
+      const probe = [];
+      checkValue(value, b, path, root, probe, depth + 1);
+      return probe.length === 0;
+    }).length;
+    if (schema.anyOf && matches === 0) add('any-of', `${path} matches none of the anyOf branches.`);
+    if (schema.oneOf && matches !== 1) add('one-of', `${path} matches ${matches} oneOf branches, expected exactly 1.`);
+    return;
+  }
+  if ('const' in schema && JSON.stringify(value) !== JSON.stringify(schema.const)) {
+    add('const', `${path} must be ${JSON.stringify(schema.const)}.`); return;
+  }
+  if (Array.isArray(schema.enum) &&
+      !schema.enum.some((v) => JSON.stringify(v) === JSON.stringify(value))) {
+    add('enum', `${path} must be one of ${JSON.stringify(schema.enum)}.`); return;
+  }
+  const types = declaredTypes(schema).filter((t) => VALID_TYPES.has(t));
+  if (types.length && !types.some((t) => valueMatchesType(value, t) ||
+      (t === 'number' && Number.isInteger(value)))) {
+    add('type', `${path} must be ${types.join(' | ')}, got ${typeName(value)}.`);
+    return;
+  }
+  if (typeof value === 'string') {
+    const len = [...value].length;
+    if (Number.isInteger(schema.minLength) && len < schema.minLength) add('min-length', `${path} is shorter than minLength ${schema.minLength}.`);
+    if (Number.isInteger(schema.maxLength) && len > schema.maxLength) add('max-length', `${path} is longer than maxLength ${schema.maxLength}.`);
+    if (typeof schema.pattern === 'string') {
+      try { if (!new RegExp(schema.pattern, 'u').test(value)) add('pattern', `${path} does not match pattern ${schema.pattern}.`); }
+      catch { add('invalid-pattern', `${path} schema pattern is not a valid regular expression.`); }
+    }
+  }
+  if (typeof value === 'number') {
+    if (typeof schema.minimum === 'number' && value < schema.minimum) add('minimum', `${path} is below minimum ${schema.minimum}.`);
+    if (typeof schema.maximum === 'number' && value > schema.maximum) add('maximum', `${path} is above maximum ${schema.maximum}.`);
+    if (typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) add('exclusive-minimum', `${path} is not above exclusiveMinimum ${schema.exclusiveMinimum}.`);
+    if (typeof schema.exclusiveMaximum === 'number' && value >= schema.exclusiveMaximum) add('exclusive-maximum', `${path} is not below exclusiveMaximum ${schema.exclusiveMaximum}.`);
+  }
+  if (Array.isArray(value)) {
+    if (Number.isInteger(schema.minItems) && value.length < schema.minItems) add('min-items', `${path} has fewer than minItems ${schema.minItems}.`);
+    if (Number.isInteger(schema.maxItems) && value.length > schema.maxItems) add('max-items', `${path} has more than maxItems ${schema.maxItems}.`);
+    if (schema.items) value.forEach((v, i) => checkValue(v, schema.items, `${path}[${i}]`, root, issues, depth + 1));
+  }
+  if (isPlainObject(value)) {
+    for (const key of Array.isArray(schema.required) ? schema.required : []) {
+      if (!Object.hasOwn(value, key))
+        issues.push({ path: `${path}.${key}`, code: 'required', message: `${path}.${key} is required but missing.` });
+    }
+    const props = isPlainObject(schema.properties) ? schema.properties : {};
+    for (const [key, sub] of Object.entries(props))
+      if (Object.hasOwn(value, key)) checkValue(value[key], sub, `${path}.${key}`, root, issues, depth + 1);
+    for (const key of Object.keys(value)) {
+      if (Object.hasOwn(props, key)) continue;
+      if (schema.additionalProperties === false)
+        issues.push({ path: `${path}.${key}`, code: 'additional', message: `${path}.${key} is not a declared parameter.` });
+      else if (isPlainObject(schema.additionalProperties))
+        checkValue(value[key], schema.additionalProperties, `${path}.${key}`, root, issues, depth + 1);
+    }
+  }
 }

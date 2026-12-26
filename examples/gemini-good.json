@@ -1,0 +1,24 @@
+{
+  "functionDeclarations": [
+    {
+      "name": "search_orders",
+      "description": "Search customer orders by status and return matching order summaries.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "status": {
+            "type": "STRING",
+            "description": "Order status filter value.",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  ]
+}

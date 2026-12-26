@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { lintTools, formatReport, RULES } from './index.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const HELP = `tool-schema-lint ${VERSION} — lint LLM agent tool/function definitions locally.
 
@@ -15,13 +15,13 @@ Usage:
   cat tools.json | tool-schema-lint [options] -
 
 Input per file: one tool, an array of tools, or { "tools": [...] }.
-OpenAI Chat / Responses / legacy and Anthropic (input_schema) shapes
-may be mixed.
+OpenAI Chat / Responses / legacy, Anthropic (input_schema), MCP
+(inputSchema), and Gemini (functionDeclarations) shapes may be mixed.
 
 Options:
   --json                 Print a JSON report instead of text.
   --strict               Require strict: true and enforce strict-mode rules.
-  --profile <name>       auto (default) | openai | anthropic | both
+  --profile <name>       auto (default) | openai | anthropic | gemini | mcp | both
   --fail-on <severity>   error (default) | warning | info | never
   --max-tool-tokens <n>  Per-tool token-estimate budget (default 1500).
   --max-total-tokens <n> Total token-estimate budget (default: none).
@@ -67,8 +67,8 @@ function parseArgs(argv) {
       case '--strict': args.strictMode = true; break;
       case '--list-rules': args.listRules = true; break;
       case '--profile':
-        if (!['auto', 'openai', 'anthropic', 'both'].includes(value)) {
-          throw new Error(`--profile must be auto, openai, anthropic, or both (got "${value}")`);
+        if (!['auto', 'openai', 'anthropic', 'gemini', 'mcp', 'both'].includes(value)) {
+          throw new Error(`--profile must be auto, openai, anthropic, gemini, mcp, or both (got "${value}")`);
         }
         args.profile = value;
         break;

@@ -1,38 +1,69 @@
-# tool-schema-lint
+# Will the model call your tool correctly?
 
-[![CI](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+[![CI](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9bzero/tool-schema-lint)](https://github.com/9bzero/tool-schema-lint/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-A zero-dependency, local-first linter for **LLM agent tool / function
-definitions** — OpenAI and Anthropic shapes — that runs before you send them
-to a model. No network, no API key: the definitions that would have been
-rejected by strict mode, misrouted by a vague name, or billed on every
-request get flagged on your machine, in CI, with a rule id and a fix hint.
+**Lint your LLM tool definitions before they cost tokens or get rejected.**
+`tool-schema-lint` checks OpenAI, Anthropic, Gemini, and MCP tool shapes
+locally — strict-mode schema issues, names a model cannot route on, missing
+descriptions, unbounded strings/arrays, enum/default mismatches, Arabic
+BiDi description hazards, and a per-tool token-size estimate. It also
+validates the arguments a model actually produced (`validateArguments`).
+
+- **Local-first:** zero dependencies, no network, no API key.
+- **Actionable:** every issue has a rule id, a path, and a fix hint.
+- **Tunable:** disable or re-severitise any of the 68 rules.
+- **Arabic-aware:** BiDi overrides and mixed-direction descriptions are
+  first-class findings, not formatting trivia.
+
+**[Try it in your browser](https://9bzero.github.io/tool-schema-lint/)** —
+paste tool JSON, get findings, nothing is uploaded.
+
+## 10-second demo
 
 ```bash
-node src/cli.js tools.json
-node src/cli.js --strict --fail-on warning tools.json   # CI gate
-cat tools.json | node src/cli.js --json -
+git clone https://github.com/9bzero/tool-schema-lint.git
+cd tool-schema-lint
+node src/cli.js --strict examples/openai-good.json   # clean, exit 0
+node src/cli.js examples/bad-tools.json               # 5 errors, 18 warnings
+node src/cli.js --profile mcp examples/mcp-good.json
+node src/cli.js --profile gemini examples/gemini-good.json
 ```
 
-```text
-tools.json
-  error   strict-required-missing  search_orders · tools[0].parameters.properties.note
-          Strict mode requires "note" to be listed in required.
-          hint: Add it to required and make the type nullable (e.g. ["string", "null"]) if the value is optional.
-  warning ambiguous-name  get_data · tools[1].name
-          Tool name "get_data" is generic; models route on names as much as descriptions.
-          hint: Use a specific verb_noun name (search_orders, get_weather_forecast, refund_payment).
-  2 tool(s) · 1 error(s), 1 warning(s), 0 info · ~198 tokens of tool definitions
-```
+Requires Node.js 18+. The npm name is reserved in `package.json`; until it
+is published, clone-and-run is the supported install path.
+
+## Evidence, not adjectives
+
+| Check | Published result |
+| --- | ---: |
+| Benchmark cases | 42 labeled cases (33 defect, 9 clean) |
+| True positives / true negatives | 33 / 9 |
+| False positives / false negatives | 0 / 0 |
+| Precision / recall / F1 | 1.00 / 1.00 / 1.00 |
+| Tests | 42 passing |
+| Rules | 68 |
+
+Reproduce it: `node benchmark/run.mjs`. The corpus is synthetic and
+published, so treat this as regression evidence, not proof about every tool
+set in the wild. Method and limits: [`benchmark/`](benchmark/). How it
+compares with neighbouring tools — including where they are stronger:
+[`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 ## What it checks
 
-Input may mix all four shapes, as a single tool, an array, or `{ "tools": [...] }`:
+Input may mix all shapes, as a single tool, an array, `{ "tools": [...] }`,
+or Gemini's `{ "functionDeclarations": [...] }`:
 
 - OpenAI Chat Completions — `{ type: "function", function: { name, description, parameters, strict } }`
 - OpenAI Responses — `{ type: "function", name, description, parameters, strict }`
 - Legacy OpenAI functions — `{ name, description, parameters }`
 - Anthropic — `{ name, description, input_schema }`
+- MCP — `{ name, description, inputSchema }`
+- Gemini — `{ name, description, parameters }` with `OBJECT`/`STRING`-style
+  types, or `parametersJsonSchema`
 
 | Area | Rules (selection) |
 |---|---|
@@ -89,7 +120,7 @@ cat tools.json | tool-schema-lint [options] -
 |---|---|
 | `--json` | JSON report: `{ files: [...], summary: {...} }` |
 | `--strict` | Require `strict: true` and enforce strict-mode rules for every tool |
-| `--profile <name>` | `auto` (default) \| `openai` \| `anthropic` \| `both` — warn on shape/profile mismatch |
+| `--profile <name>` | `auto` (default) \| `openai` \| `anthropic` \| `gemini` \| `mcp` \| `both` — warn on shape/profile mismatch |
 | `--fail-on <severity>` | `error` (default) \| `warning` \| `info` \| `never` |
 | `--max-tool-tokens <n>` | Per-tool token-estimate budget (default 1500) |
 | `--max-total-tokens <n>` | Total token-estimate budget (default: none) |
@@ -102,7 +133,7 @@ Exit codes: `0` below the `--fail-on` threshold, `1` threshold met,
 ## Library
 
 ```js
-import { lintTools, lintTool, estimateTokens, RULES } from 'tool-schema-lint';
+import { lintTools, lintTool, validateArguments, estimateTokens, RULES } from 'tool-schema-lint';
 
 const result = lintTools(tools, {
   profile: 'openai',          // 'auto' | 'openai' | 'anthropic' | 'both'
@@ -159,6 +190,55 @@ tool. Pair it with evals of actual tool selection.
 - [`examples/basic.mjs`](examples/basic.mjs) — lint all three from code: `node examples/basic.mjs`
 - [`docs/index.html`](docs/index.html) — browser playground (paste definitions, toggle strict/profile, inspect issues; runs locally, imports `../src/index.js`)
 
+### Validating the arguments the model produced
+
+Linting the definition is half the job; the other half is checking a call
+before your code runs it. `validateArguments(tool, args)` returns
+path-precise issues (`arguments.items[2].id`) you can send back for a
+corrected retry. It never coerces — `"42"` for an integer is an error,
+because silently fixing model output hides schema bugs.
+
+```js
+const check = validateArguments(tool, modelCall.arguments);
+if (!check.ok) retryWithFeedback(check.issues);
+```
+
+## GitHub Action, pre-commit, and Docker
+
+```yaml
+- uses: 9bzero/tool-schema-lint@v0.2.0
+  with:
+    path: tools.json
+    args: --strict --fail-on warning
+```
+
+A `.pre-commit-hooks.yaml` hook and a `Dockerfile` ship in the repo root.
+
+## FAQ
+
+**Does a clean lint mean the model will call the tool correctly?** No. It
+means the definition carries none of the known defects. Routing quality
+still depends on your descriptions and your model — test with real prompts.
+
+**Why not just use a JSON Schema validator?** Schema validators check that
+a value fits a schema. This checks that the *definition itself* is one a
+model can use: routable names, descriptions, strict-mode subset, bounds,
+token cost. `validateArguments` covers the value side for tool calls.
+
+**Is the token count exact?** No — it is a documented heuristic for budgets
+and comparisons. Verify against your model's tokenizer for hard limits.
+
+**Does it send my tool definitions anywhere?** No. Zero dependencies, no
+network calls; the playground runs a synced copy of the same code locally.
+
+## Honest limits
+
+Rules encode documented provider constraints plus opinionated quality
+checks; providers change their subsets, and an opinionated warning can be
+wrong for your tool — that is why every rule can be disabled or
+re-severitised. The benchmark corpus is small and synthetic. This is a
+linter, not a provider client and not a full JSON Schema validator.
+
 ## Development
 
 ```bash
@@ -180,3 +260,7 @@ Node ≥ 18. MIT licensed. Issues and pull requests welcome — see
 - [rag-eval-lite](https://github.com/9bzero/rag-eval-lite) — small, local RAG evaluation harness
 - [arabic-chunker](https://github.com/9bzero/arabic-chunker) — Arabic-aware chunking for RAG
 - [rtl-check](https://github.com/9bzero/rtl-check) — RTL/BiDi checks for web content
+
+- [is-this-skill-safe](https://github.com/9bzero/is-this-skill-safe) — scan an agent skill before installing it.
+- [arabic-prompt-check](https://github.com/9bzero/arabic-prompt-check) — lint Arabic prompts.
+- [ai-output-validator](https://github.com/9bzero/ai-output-validator) — validate model output locally.

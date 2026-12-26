@@ -4,7 +4,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- MCP (`inputSchema`) and Gemini (`functionDeclarations`, `OBJECT`-style
+  types, `parametersJsonSchema`) tool shapes, with `gemini` and `mcp`
+  profiles.
+- `validateArguments(tool, args)`: path-precise validation of the arguments
+  a model produced, with no coercion.
+- Published synthetic benchmark (`benchmark/`, 42 cases) run in CI.
+- GitHub Action, pre-commit hook, and Dockerfile.
+- Playground now runs a synced copy of the library (no CDN fallback); CI
+  fails if the copy drifts.
+- README evidence table, FAQ, honest limits, and `docs/COMPARISON.md`.
 
 ## [0.1.0] - 2026-12-22
 

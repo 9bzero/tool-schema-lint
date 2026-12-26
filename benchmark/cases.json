@@ -1,0 +1,1496 @@
+[
+ {
+  "id": "clean-legacy",
+  "kind": "clean",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "clean-chat",
+  "kind": "clean",
+  "input": {
+   "type": "function",
+   "function": {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status",
+      "limit"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true
+   }
+  }
+ },
+ {
+  "id": "clean-responses",
+  "kind": "clean",
+  "input": {
+   "type": "function",
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status",
+     "limit"
+    ],
+    "additionalProperties": false
+   },
+   "strict": true
+  }
+ },
+ {
+  "id": "clean-anthropic",
+  "kind": "clean",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "clean-mcp",
+  "kind": "clean",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "clean-gemini",
+  "kind": "clean",
+  "input": {
+   "functionDeclarations": [
+    {
+     "name": "search_orders",
+     "description": "Search customer orders by status and return matching order summaries.",
+     "parameters": {
+      "type": "OBJECT",
+      "properties": {
+       "status": {
+        "type": "STRING",
+        "description": "Order status filter value.",
+        "enum": [
+         "open",
+         "closed"
+        ]
+       },
+       "limit": {
+        "type": "INTEGER",
+        "description": "Maximum number of orders to return.",
+        "minimum": 1,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "clean-var-0",
+  "kind": "clean",
+  "input": {
+   "name": "get_weather_forecast",
+   "description": "Get the weather forecast for a city for the next seven days.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "clean-var-1",
+  "kind": "clean",
+  "input": {
+   "name": "refund_payment",
+   "description": "Refund a captured payment in full and return the refund identifier.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "clean-var-2",
+  "kind": "clean",
+  "input": {
+   "name": "get_order_status",
+   "description": "ابحث عن حالة طلب واحد برقمه وأعد حالة الشحن وموعد التسليم المتوقع للعميل",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "id": "missing-name",
+  "kind": "defect",
+  "input": {
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "missing-name"
+  ]
+ },
+ {
+  "id": "invalid-name",
+  "kind": "defect",
+  "input": {
+   "name": "search orders!",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "invalid-name"
+  ]
+ },
+ {
+  "id": "name-too-long",
+  "kind": "defect",
+  "input": {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "name-too-long"
+  ]
+ },
+ {
+  "id": "ambiguous-name",
+  "kind": "defect",
+  "input": {
+   "name": "get_data",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "ambiguous-name"
+  ]
+ },
+ {
+  "id": "missing-description",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "missing-description"
+  ]
+ },
+ {
+  "id": "short-description",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "description-too-short"
+  ]
+ },
+ {
+  "id": "vague-description",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Handles various stuff and things etc. for orders.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "vague-description"
+  ]
+ },
+ {
+  "id": "secret-in-description",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search orders using sk-1234567890abcdefghij as the key.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "secret-in-description"
+  ]
+ },
+ {
+  "id": "missing-parameters",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries."
+  },
+  "expect": [
+   "missing-parameters"
+  ]
+ },
+ {
+  "id": "params-not-object",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "string"
+   }
+  },
+  "expect": [
+   "parameters-not-object"
+  ]
+ },
+ {
+  "id": "additional-open",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "expect": [
+   "additional-properties-open"
+  ]
+ },
+ {
+  "id": "required-unknown",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "nope"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "required-unknown-property"
+  ]
+ },
+ {
+  "id": "unbounded-string",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "note": {
+      "type": "string",
+      "description": "A free-form note from the customer."
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "unbounded-string"
+  ]
+ },
+ {
+  "id": "unbounded-array",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "tags": {
+      "type": "array",
+      "description": "Tags to filter by.",
+      "items": {
+       "type": "string",
+       "maxLength": 20,
+       "description": "One tag value."
+      }
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "unbounded-array"
+  ]
+ },
+ {
+  "id": "array-no-items",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "tags": {
+      "type": "array",
+      "description": "Tags to filter by.",
+      "maxItems": 5
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "array-missing-items"
+  ]
+ },
+ {
+  "id": "enum-duplicate",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "open"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "enum-duplicate"
+  ]
+ },
+ {
+  "id": "enum-type-mismatch",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       1,
+       2
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "enum-type-mismatch"
+  ]
+ },
+ {
+  "id": "default-not-in-enum",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ],
+      "default": "pending"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "default-not-in-enum"
+  ]
+ },
+ {
+  "id": "range-inverted",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 50,
+      "maximum": 10
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "range-inverted"
+  ]
+ },
+ {
+  "id": "invalid-pattern",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ],
+      "pattern": "(["
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "invalid-pattern"
+  ]
+ },
+ {
+  "id": "sensitive-param",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "api_key": {
+      "type": "string",
+      "description": "The API key to use.",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "sensitive-parameter"
+  ]
+ },
+ {
+  "id": "ambiguous-property",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "data": {
+      "type": "string",
+      "description": "The data value to process.",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "ambiguous-property"
+  ]
+ },
+ {
+  "id": "missing-type",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "note": {
+      "description": "A note with no declared type at all."
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "missing-type"
+  ]
+ },
+ {
+  "id": "invalid-type",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "str",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "invalid-type"
+  ]
+ },
+ {
+  "id": "unresolved-ref",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "note": {
+      "$ref": "#/$defs/nope",
+      "description": "A referenced note schema."
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "unresolved-ref"
+  ]
+ },
+ {
+  "id": "external-ref",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search customer orders by status and return matching order summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "note": {
+      "$ref": "https://example.com/s.json",
+      "description": "A referenced note schema."
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "external-ref"
+  ]
+ },
+ {
+  "id": "bidi-override",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "Search orders ‮for customers and return summaries.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "bidi-override"
+  ]
+ },
+ {
+  "id": "bidi-mixed",
+  "kind": "defect",
+  "input": {
+   "name": "search_orders",
+   "description": "ابحث عن الطلبات باستخدام order_id ثم أعد النتائج مرتبة حسب التاريخ",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Order status filter value.",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of orders to return.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "expect": [
+   "bidi-mixed-direction"
+  ]
+ },
+ {
+  "id": "duplicate-name",
+  "kind": "defect",
+  "input": [
+   {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "expect": [
+   "duplicate-name"
+  ]
+ },
+ {
+  "id": "similar-name",
+  "kind": "defect",
+  "input": [
+   {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "search_order",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "expect": [
+   "similar-name"
+  ]
+ },
+ {
+  "id": "strict-additional",
+  "kind": "defect",
+  "input": {
+   "type": "function",
+   "function": {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": true
+    },
+    "strict": true
+   }
+  },
+  "options": {
+   "strictMode": true
+  },
+  "expect": [
+   "strict-additional-properties"
+  ]
+ },
+ {
+  "id": "strict-required",
+  "kind": "defect",
+  "input": {
+   "type": "function",
+   "function": {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true
+   }
+  },
+  "options": {
+   "strictMode": true
+  },
+  "expect": [
+   "strict-required-missing"
+  ]
+ },
+ {
+  "id": "strict-not-enabled",
+  "kind": "defect",
+  "input": {
+   "type": "function",
+   "function": {
+    "name": "search_orders",
+    "description": "Search customer orders by status and return matching order summaries.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "description": "Order status filter value.",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Maximum number of orders to return.",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "additionalProperties": false
+    },
+    "strict": false
+   }
+  },
+  "options": {
+   "strictMode": true
+  },
+  "expect": [
+   "strict-not-enabled"
+  ]
+ }
+]
