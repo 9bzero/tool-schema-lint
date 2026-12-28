@@ -1,11 +1,11 @@
-# Will the model call your tool correctly?
+# tool-schema-lint
 
 [![CI](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/tool-schema-lint/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/9bzero/tool-schema-lint)](https://github.com/9bzero/tool-schema-lint/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-**Lint your LLM tool definitions before they cost tokens or get rejected.**
+**Lint LLM tool definitions locally.**
 `tool-schema-lint` checks OpenAI, Anthropic, Gemini, and MCP tool shapes
 locally — strict-mode schema issues, names a model cannot route on, missing
 descriptions, unbounded strings/arrays, enum/default mismatches, Arabic
@@ -16,12 +16,12 @@ validates the arguments a model actually produced (`validateArguments`).
 - **Actionable:** every issue has a rule id, a path, and a fix hint.
 - **Tunable:** disable or re-severitise any of the 68 rules.
 - **Arabic-aware:** BiDi overrides and mixed-direction descriptions are
-  first-class findings, not formatting trivia.
+  reported as findings.
 
 **[Try it in your browser](https://9bzero.github.io/tool-schema-lint/)** —
 paste tool JSON, get findings, nothing is uploaded.
 
-## 10-second demo
+## Quick start
 
 ```bash
 git clone https://github.com/9bzero/tool-schema-lint.git
@@ -35,7 +35,7 @@ node src/cli.js --profile gemini examples/gemini-good.json
 Requires Node.js 18+. The npm name is reserved in `package.json`; until it
 is published, clone-and-run is the supported install path.
 
-## Evidence, not adjectives
+## Test corpus
 
 | Check | Published result |
 | --- | ---: |
@@ -214,7 +214,7 @@ if (!check.ok) retryWithFeedback(check.issues);
 
 A `.pre-commit-hooks.yaml` hook and a `Dockerfile` ship in the repo root.
 
-## FAQ
+## Questions
 
 **Does a clean lint mean the model will call the tool correctly?** No. It
 means the definition carries none of the known defects. Routing quality
@@ -231,7 +231,7 @@ and comparisons. Verify against your model's tokenizer for hard limits.
 **Does it send my tool definitions anywhere?** No. Zero dependencies, no
 network calls; the playground runs a synced copy of the same code locally.
 
-## Honest limits
+## Known limits
 
 Rules encode documented provider constraints plus opinionated quality
 checks; providers change their subsets, and an opinionated warning can be

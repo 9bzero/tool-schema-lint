@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/9bzero/tool-schema-lint/issues"
   },
-  "description": "Will the model call your tool correctly? Lint LLM tool/function definitions (OpenAI, Anthropic, Gemini, MCP) locally: strict-mode schema issues, ambiguous names, unbounded parameters, Arabic BiDi descriptions, token budgets, and argument validation. Zero dependencies, no network.",
+  "description": "Lint LLM tool/function definitions (OpenAI, Anthropic, Gemini, MCP) locally: strict-mode schema issues, ambiguous names, unbounded parameters, Arabic BiDi descriptions, token budgets, and argument validation. Zero dependencies, no network.",
   "engines": {
     "node": ">=18"
   },
